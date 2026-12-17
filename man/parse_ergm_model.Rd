@@ -15,7 +15,8 @@ parse_ergm_model(
 )
 }
 \arguments{
-\item{object}{A fitted \link[ergm:ergm]{ergm} object.}
+\item{object}{A fitted \link[ergm:ergm]{ergm} object, including one fitted
+with \code{\link[ergm.ego:ergm.ego]{ergm.ego::ergm.ego()}}.}
 
 \item{override}{A named list keyed by term name, each element a named
 list of fields to replace, e.g.
@@ -78,6 +79,18 @@ Override names are matched against the \code{term} column first and against
 \code{coef_name} second, so an expanded coefficient such as
 \code{nodefactor.race.Black} can be targeted individually. Names matching no
 row produce a warning.
+}
+
+\section{Egocentric models}{
+
+Models fitted to egocentrically sampled data with
+\code{\link[ergm.ego:ergm.ego]{ergm.ego::ergm.ego()}} (Krivitsky and Morris 2017,
+\doi{10.1214/16-AOAS1010}) are supported. The network-size adjustment
+offset (\code{offset(netsize.adj)}) that \code{ergm.ego} adds to every model is
+dropped from the result, and the returned data frame carries a
+\code{"tabulergm_egocentric"} attribute (a list with the model's \code{popsize})
+that \code{\link[=tabulergm_table]{tabulergm_table()}} uses to note the egocentric estimation below
+the table.
 }
 
 \examples{

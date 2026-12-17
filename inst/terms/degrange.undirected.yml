@@ -1,0 +1,14 @@
+title: Degree range
+description: >-
+  Counts the nodes whose degree is at least from and less than to, a
+  coarser alternative to one degree statistic per value.
+plot:
+  edgelist: "0->1, 0->2, 0->3"
+  vcolor: [black, gray, gray, gray]
+  vsize: [1.0, .5, .5, .5]
+  ecolor: [black, black, gray]
+  layout:
+    x: [0, 1, 1, 1]
+    y: [0, .5, 0, -.5]
+math: |
+  \sum_{i} \mathbf{1}\left(\text{from} \leq \sum_{j \neq i} y_{ij} < \text{to}\right)

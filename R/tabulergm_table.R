@@ -130,6 +130,11 @@ tabulergm_table.ergm <- function(
 #'   Passed to [parse_ergm_formula()]; when `NULL` (the default),
 #'   directedness is inferred from the network on the left-hand side of
 #'   the formula when possible.
+#' @param egocentric Logical or `NULL`. Whether the formula specifies an
+#'   egocentric model for [ergm.ego::ergm.ego()]. Passed to
+#'   [parse_ergm_formula()]; when `NULL` (the default), it is inferred from
+#'   an [egor][egor::egor] object on the left-hand side of the formula.
+#'   Egocentric tables carry a note saying so.
 #'
 #' @export
 #' @examples
@@ -140,6 +145,7 @@ tabulergm_table.formula <- function(
     format = c("data.frame", "html", "markdown"),
     figures_dir = NULL,
     directed = NULL,
+    egocentric = NULL,
     include_title = FALSE,
     include_description = TRUE,
     override = NULL,
@@ -155,6 +161,7 @@ tabulergm_table.formula <- function(
   parsed <- parse_ergm_formula(
     object,
     directed          = directed,
+    egocentric        = egocentric,
     override          = override,
     override.title    = override.title,
     override.desc     = override.desc,
@@ -781,11 +788,10 @@ tabulergm_table.formula <- function(
     ))
   }
 
-  notes <- if ("term" %in% names(df)) {
-    .term_drawing_notes(df[["term"]])
-  } else {
-    character(0)
-  }
+  notes <- .table_notes(
+    if ("term" %in% names(df)) df[["term"]],
+    spec$parsed
+  )
 
   citation_notes <- .render_citation_notes(citations, format)
 

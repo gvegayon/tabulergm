@@ -93,4 +93,17 @@ fit_nodecov_twice <- ergm(
 )
 saveRDS(fit_nodecov_twice, file.path(fits_dir, "fit_nodecov_twice.rds"))
 
+# 10. Egocentric (ergm.ego): the ergm.ego-only terms plus the network-size
+#     adjustment offset that ergm.ego adds to every model. MPLE keeps the
+#     fit fast and deterministic; the estimates themselves are not tested.
+library(ergm.ego)
+data(faux.mesa.high)
+mesa_ego <- as.egor(faux.mesa.high)
+fit_ego <- ergm.ego(
+  mesa_ego ~ edges + degrange(2, 4) + concurrentties +
+    esp(1) + triangles + absdiffcat("Grade") + mm("Sex"),
+  estimate = "MPLE"
+)
+saveRDS(fit_ego, file.path(fits_dir, "fit_ego.rds"))
+
 message("All model fits saved to ", fits_dir)

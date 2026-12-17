@@ -31,6 +31,7 @@ tabulergm_table(object, ...)
   format = c("data.frame", "html", "markdown"),
   figures_dir = NULL,
   directed = NULL,
+  egocentric = NULL,
   include_title = FALSE,
   include_description = TRUE,
   override = NULL,
@@ -97,6 +98,12 @@ a list of such entries.}
 Passed to \code{\link[=parse_ergm_formula]{parse_ergm_formula()}}; when \code{NULL} (the default),
 directedness is inferred from the network on the left-hand side of
 the formula when possible.}
+
+\item{egocentric}{Logical or \code{NULL}. Whether the formula specifies an
+egocentric model for \code{\link[ergm.ego:ergm.ego]{ergm.ego::ergm.ego()}}. Passed to
+\code{\link[=parse_ergm_formula]{parse_ergm_formula()}}; when \code{NULL} (the default), it is inferred from
+an \link[egor:egor]{egor} object on the left-hand side of the formula.
+Egocentric tables carry a note saying so.}
 }
 \value{
 A \code{data.frame} (default), or a \code{knitr_kable} object when

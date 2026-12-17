@@ -236,6 +236,8 @@ dictionary_terms <- network ~
   nodeifactor("attr") + nodeofactor("attr") +
   kstar(2) + istar(2) + ostar(2) +
   isolates + degree(1) + concurrent +
+  degrange(1, 3) + concurrentties + esp(1) + triangles +
+  absdiffcat("attr") + mm("attr") +
   dgwesp(0.5, fixed = TRUE) + dgwdsp(0.5, fixed = TRUE) +
   gwb1dsp(0.5, fixed = TRUE) + gwb2dsp(0.5, fixed = TRUE) +
   gwb1degree(0.5, fixed = TRUE) + gwb2degree(0.5, fixed = TRUE) +

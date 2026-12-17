@@ -21,7 +21,18 @@
 #' `nodefactor.race.Black` can be targeted individually. Names matching no
 #' row produce a warning.
 #'
-#' @param object A fitted [ergm][ergm::ergm] object.
+#' @section Egocentric models:
+#' Models fitted to egocentrically sampled data with
+#' [ergm.ego::ergm.ego()] (Krivitsky and Morris 2017,
+#' \doi{10.1214/16-AOAS1010}) are supported. The network-size adjustment
+#' offset (`offset(netsize.adj)`) that `ergm.ego` adds to every model is
+#' dropped from the result, and the returned data frame carries a
+#' `"tabulergm_egocentric"` attribute (a list with the model's `popsize`)
+#' that [tabulergm_table()] uses to note the egocentric estimation below
+#' the table.
+#'
+#' @param object A fitted [ergm][ergm::ergm] object, including one fitted
+#'   with [ergm.ego::ergm.ego()].
 #' @param override A named list keyed by term name, each element a named
 #'   list of fields to replace, e.g.
 #'   `list(edges = list(title = "Density", citation = "doi:10.1234/x"))`.
@@ -81,6 +92,17 @@ parse_ergm_model <- function(
     stop("'object' must be of class 'ergm'.", call. = FALSE)
   }
 
+  # Mapping coefficients to terms rebuilds the model, which needs the
+  # terms ergm.ego registers (e.g. netsize.adj).
+  if (inherits(object, "ergm.ego") &&
+      !requireNamespace("ergm.ego", quietly = TRUE)) {
+    stop(
+      "The 'ergm.ego' package is required to tabulate ergm.ego fits. ",
+      "Install it with install.packages(\"ergm.ego\").",
+      call. = FALSE
+    )
+  }
+
   overrides <- .normalize_overrides(
     override, override.title, override.desc, override.math,
     override.figure, override.citation
@@ -133,11 +155,21 @@ parse_ergm_model <- function(
     stringsAsFactors = FALSE
   )
 
+  # ergm.ego prepends a network-size adjustment offset to every model; it
+  # is a fixed scaling device, not an estimated term, so it is dropped.
+  egocentric <- .egocentric_fit_info(object)
+  if (!is.null(egocentric)) {
+    result <- result[!grepl("^offset\\(netsize\\.adj", coef_names), ,
+      drop = FALSE
+    ]
+  }
+
   directed <- network::is.directed(object[["network"]])
   result <- .add_term_metadata(
     result, directed = directed, overrides = overrides
   )
   rownames(result) <- NULL
+  attr(result, "tabulergm_egocentric") <- egocentric
   result
 }
 
@@ -157,6 +189,13 @@ parse_ergm_model <- function(
 #'   (the default), directedness is inferred from the network on the
 #'   left-hand side of the formula if it can be evaluated; otherwise the
 #'   lookup tries undirected metadata first, then directed.
+#' @param egocentric Logical or `NULL`. Whether the formula specifies an
+#'   egocentric model for [ergm.ego::ergm.ego()]. When `NULL` (the
+#'   default), it is `TRUE` if the left-hand side of the formula evaluates
+#'   to an [egor][egor::egor] object. Egocentric models are undirected, so
+#'   `directed` defaults to `FALSE`; the returned data frame carries a
+#'   `"tabulergm_egocentric"` attribute that [tabulergm_table()] uses to
+#'   note the egocentric specification below the table.
 #' @inheritParams parse_ergm_model
 #' @return A data frame with columns:
 #' \describe{
@@ -186,6 +225,10 @@ parse_ergm_model <- function(
 #' # network on its left-hand side
 #' parse_ergm_formula(~ edges + mutual, directed = TRUE)
 #'
+#' # An egocentric model for ergm.ego; with an egor object on the
+#' # left-hand side, `egocentric = TRUE` is inferred
+#' parse_ergm_formula(~ edges + degree(1) + mm("race"), egocentric = TRUE)
+#'
 #' # Attach a citation to a term that has none in the term dictionary
 #' parse_ergm_formula(
 #'   ~ edges + concurrent,
@@ -199,6 +242,7 @@ parse_ergm_model <- function(
 parse_ergm_formula <- function(
     formula,
     directed = NULL,
+    egocentric = NULL,
     override = NULL,
     override.title = NULL,
     override.desc = NULL,
@@ -217,6 +261,27 @@ parse_ergm_formula <- function(
   if (!is.null(directed) &&
       (!is.logical(directed) || length(directed) != 1L || is.na(directed))) {
     stop("'directed' must be NULL, TRUE, or FALSE.", call. = FALSE)
+  }
+
+  if (!is.null(egocentric) &&
+      (!is.logical(egocentric) || length(egocentric) != 1L ||
+         is.na(egocentric))) {
+    stop("'egocentric' must be NULL, TRUE, or FALSE.", call. = FALSE)
+  }
+
+  if (is.null(egocentric)) {
+    egocentric <- inherits(.eval_formula_lhs(formula), "egor")
+  }
+
+  if (egocentric) {
+    if (isTRUE(directed)) {
+      stop(
+        "Egocentric (ergm.ego) models are undirected; ",
+        "'directed' cannot be TRUE when 'egocentric' is TRUE.",
+        call. = FALSE
+      )
+    }
+    directed <- FALSE
   }
 
   if (is.null(directed)) {
@@ -242,11 +307,45 @@ parse_ergm_formula <- function(
     result, directed = directed, overrides = overrides
   )
   rownames(result) <- NULL
+  if (egocentric) {
+    attr(result, "tabulergm_egocentric") <- list(fitted = FALSE)
+  }
   result
 }
 
 
 # ---- Internal Helpers: Formula Parsing ----
+
+#' Evaluate the left-hand side of a formula
+#'
+#' @param formula A formula object.
+#' @return The evaluated left-hand side, or `NULL` for one-sided formulas
+#'   and left-hand sides that fail to evaluate.
+#' @noRd
+.eval_formula_lhs <- function(formula) {
+  if (length(formula) != 3L) return(NULL)
+
+  tryCatch(
+    eval(formula[[2]], envir = environment(formula)),
+    error = function(e) NULL
+  )
+}
+
+#' Describe the egocentric estimation of an ergm.ego fit
+#'
+#' @param object A fitted model.
+#' @return `NULL` unless `object` was fitted with [ergm.ego::ergm.ego()];
+#'   then a list with `fitted = TRUE` and the `popsize` the coefficients
+#'   are scaled to (`1` means per capita).
+#' @noRd
+.egocentric_fit_info <- function(object) {
+  if (!inherits(object, "ergm.ego")) return(NULL)
+
+  popsize <- object[["popsize"]]
+  if (!is.numeric(popsize) || length(popsize) != 1L) popsize <- NA_real_
+
+  list(fitted = TRUE, popsize = popsize)
+}
 
 #' Infer network directedness from the left-hand side of a formula
 #'
@@ -259,12 +358,7 @@ parse_ergm_formula <- function(
 #' @return `TRUE`, `FALSE`, or `NULL` when directedness cannot be inferred.
 #' @noRd
 .infer_formula_directedness <- function(formula) {
-  if (length(formula) != 3L) return(NULL)
-
-  nw <- tryCatch(
-    eval(formula[[2]], envir = environment(formula)),
-    error = function(e) NULL
-  )
+  nw <- .eval_formula_lhs(formula)
 
   if (network::is.network(nw)) {
     return(network::is.directed(nw))

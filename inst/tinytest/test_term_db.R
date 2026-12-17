@@ -282,3 +282,54 @@ local({
   # served from the cache.
   expect_equal(attempts, 2L)
 })
+
+
+# ---- Egocentric models (ergm.ego) --------------------------------------------
+
+if (requireNamespace("ergm.ego", quietly = TRUE)) {
+  # A fitted ergm.ego model: the network-size offset is dropped, the
+  # ergm.ego terms get their curated entries (absdiffcat and triangles emit
+  # absdiff.* and triangle coefficients), and the table notes the
+  # egocentric estimation
+  fit_ego <- readRDS(system.file("fits", "fit_ego.rds", package = "tabulergm"))
+  tab_ego <- tabulergm_table(fit_ego, include_title = TRUE)
+  expect_equal(nrow(tab_ego), length(coef(fit_ego)) - 1L)
+  expect_equal(unique(tab_ego$title), c(
+    "Number of edges",
+    "Degree range",
+    "Concurrent ties",
+    "Edgewise shared partners",
+    "Triangles",
+    "Categorical absolute attribute difference",
+    "Attribute mixing matrix"
+  ))
+  expect_true(all(file.exists(tab_ego$figure)))
+
+  md_ego <- as.character(tabulergm_table(fit_ego, format = "markdown"))
+  expect_true(any(grepl(
+    "egocentrically sampled data with ergm.ego; estimates are per capita",
+    md_ego, fixed = TRUE
+  )))
+  expect_false(any(grepl("netsize", md_ego, fixed = TRUE)))
+
+  # A formula with an egor object on its left-hand side is egocentric (and
+  # undirected); an ordinary formula carries no egocentric note
+  data(faux.mesa.high, package = "ergm")
+  mesa_ego <- egor::as.egor(faux.mesa.high)
+  md_formula <- as.character(tabulergm_table(
+    mesa_ego ~ edges + mm("Sex") + degrange(1, 3),
+    format = "markdown"
+  ))
+  expect_true(any(grepl(
+    "Model specified for egocentrically sampled data (ergm.ego).",
+    md_formula, fixed = TRUE
+  )))
+  md_plain <- as.character(tabulergm_table(
+    ~ edges + mm("Sex"), directed = FALSE, format = "markdown"
+  ))
+  expect_false(any(grepl("egocentric", md_plain, fixed = TRUE)))
+  expect_error(
+    parse_ergm_formula(mesa_ego ~ edges, directed = TRUE),
+    "undirected"
+  )
+}

@@ -7,6 +7,7 @@
 parse_ergm_formula(
   formula,
   directed = NULL,
+  egocentric = NULL,
   override = NULL,
   override.title = NULL,
   override.desc = NULL,
@@ -23,6 +24,14 @@ to select the matching term metadata (math and figures). When \code{NULL}
 (the default), directedness is inferred from the network on the
 left-hand side of the formula if it can be evaluated; otherwise the
 lookup tries undirected metadata first, then directed.}
+
+\item{egocentric}{Logical or \code{NULL}. Whether the formula specifies an
+egocentric model for \code{\link[ergm.ego:ergm.ego]{ergm.ego::ergm.ego()}}. When \code{NULL} (the
+default), it is \code{TRUE} if the left-hand side of the formula evaluates
+to an \link[egor:egor]{egor} object. Egocentric models are undirected, so
+\code{directed} defaults to \code{FALSE}; the returned data frame carries a
+\code{"tabulergm_egocentric"} attribute that \code{\link[=tabulergm_table]{tabulergm_table()}} uses to
+note the egocentric specification below the table.}
 
 \item{override}{A named list keyed by term name, each element a named
 list of fields to replace, e.g.
@@ -78,6 +87,10 @@ parse_ergm_formula(network ~ edges + nodematch("gender"))
 # Directedness can be stated explicitly when the formula has no
 # network on its left-hand side
 parse_ergm_formula(~ edges + mutual, directed = TRUE)
+
+# An egocentric model for ergm.ego; with an egor object on the
+# left-hand side, `egocentric = TRUE` is inferred
+parse_ergm_formula(~ edges + degree(1) + mm("race"), egocentric = TRUE)
 
 # Attach a citation to a term that has none in the term dictionary
 parse_ergm_formula(

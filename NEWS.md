@@ -4,14 +4,14 @@
 
 * `tabulergm_table()` and `parse_ergm_model()` support models fitted with
   `ergm.ego::ergm.ego()`: the network-size offset is dropped and a note
-  below the table says the model is egocentric (#PR).
+  below the table says the model is egocentric (#40).
 
 * `parse_ergm_formula()` and the formula method of `tabulergm_table()` gain
-  an `egocentric` argument, inferred from an `egor` left-hand side (#PR).
+  an `egocentric` argument, inferred from an `egor` left-hand side (#40).
 
 * Added the `ergm.ego` terms `mm`, `degrange`, `esp`, `absdiffcat`, and
   `concurrentties` to the term dictionary, plus `triangles` as an alias of
-  `triangle` (#PR).
+  `triangle` (#40).
 
 # tabulergm 0.2.0
 

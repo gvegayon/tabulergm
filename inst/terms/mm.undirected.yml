@@ -1,0 +1,19 @@
+title: Attribute mixing matrix
+description: >-
+  Counts the ties for every pairing of attribute values, like nodemix,
+  with finer control over which rows and columns of the mixing matrix
+  are kept. The preferred mixing term in ergm.ego.
+citation:
+  - key: wasserman1996
+    doi: 10.1007/BF02294547
+  - key: morris1991
+    doi: 10.1016/0025-5564(91)90014-A
+plot:
+  edgelist: "0->1"
+  vcolor: [orange, "#008080"]
+  ecolor: black
+  layout:
+    x: [0, 1]
+    y: [0, 0]
+math: |
+  \sum_{i<j} y_{ij} \mathbf{1}(\{x_i, x_j\} = \{k, l\})

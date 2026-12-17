@@ -382,6 +382,56 @@ tabulergm_get_plotfun <- function() {
 }
 
 
+#' Build every note shown below a table
+#'
+#' Combines the note on egocentric estimation (when the parsed table comes
+#' from an `ergm.ego` fit or an egocentric formula) with the
+#' drawing-convention notes.
+#'
+#' @param term_names Character vector of term names shown in the table.
+#' @param parsed The parsed table, possibly carrying a
+#'   `"tabulergm_egocentric"` attribute, or `NULL`.
+#' @return A character vector of notes (possibly empty).
+#' @noRd
+.table_notes <- function(term_names, parsed = NULL) {
+  c(
+    .egocentric_note(attr(parsed, "tabulergm_egocentric", exact = TRUE)),
+    .term_drawing_notes(term_names)
+  )
+}
+
+#' Describe egocentric estimation in a table note
+#'
+#' @param info The `"tabulergm_egocentric"` attribute of a parsed table:
+#'   `NULL`, or a list with `fitted` and, for fitted models, `popsize`.
+#' @return A single note, or `character(0)` when `info` is `NULL`.
+#' @noRd
+.egocentric_note <- function(info) {
+  if (is.null(info)) return(character(0))
+
+  if (!isTRUE(info[["fitted"]])) {
+    return("Model specified for egocentrically sampled data (ergm.ego).")
+  }
+
+  popsize <- info[["popsize"]]
+  scale <- if (is.null(popsize) || is.na(popsize)) {
+    "estimates are scaled by network size"
+  } else if (popsize == 1) {
+    "estimates are per capita"
+  } else {
+    sprintf(
+      "estimates are scaled to a population of %s nodes",
+      format(popsize, big.mark = ",", scientific = FALSE, trim = TRUE)
+    )
+  }
+
+  paste0(
+    "Estimated from egocentrically sampled data with ergm.ego; ", scale,
+    ", and the network-size adjustment offset is not shown."
+  )
+}
+
+
 # ---- Figure caching ----
 
 #' Get a cached figure or draw a new one

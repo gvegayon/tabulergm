@@ -567,7 +567,7 @@ tabulergm_save.default <- function(object, path, ...) {
     ))
   )
 
-  notes <- .term_drawing_notes(display$terms)
+  notes <- .table_notes(display$terms, spec$parsed)
   citation_notes <- .render_citation_notes(display$citations, "latex")
   if (length(notes) > 0L) {
     code <- c(code, "", sprintf("\\emph{Note: %s}", paste(notes, collapse = " ")))
@@ -610,10 +610,8 @@ tabulergm_save.default <- function(object, path, ...) {
 }
 
 .save_table_notes <- function(df) {
-  if (!"term" %in% names(df)) {
-    return(character(0))
-  }
-  .term_drawing_notes(df[["term"]])
+  spec <- attr(df, "tabulergm_spec", exact = TRUE)
+  .table_notes(if ("term" %in% names(df)) df[["term"]], spec$parsed)
 }
 
 # Citation footnotes ride along on the table as an attribute set by

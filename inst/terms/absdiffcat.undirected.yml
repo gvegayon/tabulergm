@@ -1,0 +1,14 @@
+title: Categorical absolute attribute difference
+description: >-
+  Counts the ties for each distinct nonzero absolute difference in a
+  quantitative attribute, one statistic per difference value, instead of
+  summing the differences as absdiff does.
+plot:
+  edgelist: "0->1"
+  vcolor: [orange, "#008080"]
+  ecolor: black
+  layout:
+    x: [0, 1]
+    y: [0, 0]
+math: |
+  \sum_{i<j} y_{ij} \mathbf{1}\left(\left|x_i - x_j\right| = k\right)

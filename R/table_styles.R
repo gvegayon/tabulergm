@@ -397,7 +397,7 @@ with_style_name_over_formula <- function(
   )
   out <- structure(lines, format = "html", class = "knitr_kable")
   .append_table_notes(out,
-    notes = .term_drawing_notes(display$terms),
+    notes = .table_notes(display$terms, spec$parsed),
     format = "html",
     citation_notes = .render_citation_notes(citations, "html"),
     spec = spec

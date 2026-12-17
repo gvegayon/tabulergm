@@ -310,6 +310,8 @@ dictionary_terms <- network ~
   nodeifactor("attr") + nodeofactor("attr") +
   kstar(2) + istar(2) + ostar(2) +
   isolates + degree(1) + concurrent +
+  degrange(1, 3) + concurrentties + esp(1) + triangles +
+  absdiffcat("attr") + mm("attr") +
   dgwesp(0.5, fixed = TRUE) + dgwdsp(0.5, fixed = TRUE) +
   gwb1dsp(0.5, fixed = TRUE) + gwb2dsp(0.5, fixed = TRUE) +
   gwb1degree(0.5, fixed = TRUE) + gwb2degree(0.5, fixed = TRUE) +
@@ -349,6 +351,12 @@ tabulergm_table(dictionary_terms, format = "markdown")
 | isolates | <img src="man/figures/README-isolates.png" width="80" /> | $\sum_{i} \mathbf{1}\left(\sum_{j \neq i} y_{ij} = 0\right)$ | Counts the nodes with no ties, capturing an excess (or shortage) of isolated nodes relative to the rest of the degree distribution. |
 | degree | <img src="man/figures/README-degree.png" width="80" /> | $\sum_{i} \mathbf{1}\left(\sum_{j \neq i} y_{ij} = d\right)$ | Counts the nodes with exactly d ties. Pass several values of d to include one statistic per degree, e.g. to model low-degree nodes explicitly. |
 | concurrent | <img src="man/figures/README-gwdegree.png" width="80" /> | $\sum_{i} \mathbf{1}\left(\sum_{j \neq i} y_{ij} \geq 2\right)$ | Counts the nodes with two or more ties, the number of actors holding concurrent partnerships. Common in models of sexual networks and disease transmission. |
+| degrange | <img src="man/figures/README-degrange.png" width="80" /> | $\sum_{i} \mathbf{1}\left(\text{from} \leq \sum_{j \neq i} y_{ij} < \text{to}\right)$ | Counts the nodes whose degree is at least from and less than to, a coarser alternative to one degree statistic per value. |
+| concurrentties | <img src="man/figures/README-concurrentties.png" width="80" /> | $\sum_{i} \max\left(0, \sum_{j \neq i} y_{ij} - 1\right)$ | Counts each node’s ties beyond its first, summed over nodes. Unlike concurrent, a node with many partners contributes more than one with two. |
+| esp | <img src="man/figures/README-esp.png" width="80" /> | $\sum_{i<j} y_{ij} \mathbf{1}\left(\sum_{k \neq i,j} y_{ik} y_{jk} = d\right)$ | Counts the ties whose two nodes share exactly d partners. Pass several values of d to model the shared-partner distribution term by term. (hunter2006) |
+| triangles | <img src="man/figures/README-triangle.png" width="80" /> | $\sum_{i<j<k} y_{ij} y_{jk} y_{ik}$ | Counts the sets of three mutually connected nodes, the basic measure of local clustering in an undirected network. (frank1986) |
+| absdiffcat | <img src="man/figures/README-nodemix.png" width="80" /> | $\sum_{i<j} y_{ij} \mathbf{1}\left(\left\lvert{}x_i - x_j\right\rvert{} = k\right)$ | Counts the ties for each distinct nonzero absolute difference in a quantitative attribute, one statistic per difference value, instead of summing the differences as absdiff does. |
+| mm | <img src="man/figures/README-nodemix.png" width="80" /> | $\sum_{i<j} y_{ij} \mathbf{1}(\{x_i, x_j\} = \{k, l\})$ | Counts the ties for every pairing of attribute values, like nodemix, with finer control over which rows and columns of the mixing matrix are kept. The preferred mixing term in ergm.ego. (wasserman1996; morris1991) |
 | dgwesp | <img src="man/figures/README-dgwesp.png" width="80" /> | $\exp{(\tau)} \sum_{i=1}^{n-2} \left[1 - \left(1 - \exp{(-\tau)}\right)^i\right] EP^{\mathrm{OTP}}_i(y)$ | Directed counterpart of the edgewise shared partner statistic, measuring transitive closure with geometrically decreasing weights. Outgoing two-paths are counted by default; the term’s type argument selects a different two-path orientation. (hunter2007; robins2009) |
 | dgwdsp | <img src="man/figures/README-dgwdsp.png" width="80" /> | $\exp{(\tau)} \sum_{i=1}^{n-2} \left[1 - \left(1 - \exp{(-\tau)}\right)^i\right] DP^{\mathrm{OTP}}_i(y)$ | Directed counterpart of the dyadwise shared partner statistic, computed over every ordered dyad. Outgoing two-paths are counted by default; the term’s type argument selects a different two-path orientation. (hunter2007; robins2009) |
 | gwb1dsp | <img src="man/figures/README-gwb1dsp.png" width="80" /> | $\exp{(\tau)} \sum_{i=1}^{n_{B_2}} \left[1 - \left(1 - \exp{(-\tau)}\right)^i\right] DP_i(y)$ | Summarizes how many second-mode nodes each pair of first-mode nodes has in common, weighting additional shared partners geometrically less. (wang2009; hunter2007) |
@@ -383,6 +391,8 @@ second mode.*
 [doi:10.1016/0025-5564(91)90014-A](https://doi.org/10.1016/0025-5564(91)90014-A)*\
 *\[robins2009\]
 [doi:10.1016/j.socnet.2008.10.006](https://doi.org/10.1016/j.socnet.2008.10.006)*\
+*\[hunter2006\]
+[doi:10.1198/106186006X133069](https://doi.org/10.1198/106186006X133069)*\
 *\[wang2009\]
 [doi:10.1016/j.socnet.2008.08.002](https://doi.org/10.1016/j.socnet.2008.08.002)*\
 *\[bomiriya2023\] [arXiv:2312.05673](https://arxiv.org/abs/2312.05673)*
